@@ -1,9 +1,9 @@
 package me.ogali.xenithlibrary.actions.impl;
 
 import me.ogali.xenithlibrary.XenithLibrary;
-import me.ogali.xenithlibrary.actions.AbstractAction;
-import me.ogali.xenithlibrary.actions.ActionContext;
-import me.ogali.xenithlibrary.config.DomainConfig;
+import me.ogali.xenithlibrary.actions.domain.AbstractAction;
+import me.ogali.xenithlibrary.actions.domain.ActionContext;
+import me.ogali.xenithlibrary.shared.DomainConfig;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -14,7 +14,7 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.attribute.AttributeModifier.Operation;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.plugin.Plugin; // Explicitly import Plugin for XenithLibrary.getPlugin()
+import org.bukkit.plugin.Plugin;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -46,14 +46,14 @@ public class EmpoweringAuraAction extends AbstractAction {
         Player player = context.getPlayer();
         if (player == null) return;
 
-        Plugin plugin = XenithLibrary.getPlugin();
+        Plugin plugin = XenithLibrary.getInstance();
         if (plugin == null) {
             // Log error or handle gracefully if plugin instance isn't available
             return;
         }
 
         // --- Apply damage increase ---
-        AttributeInstance attackDamageAttribute = player.getAttribute(Attribute.GENERIC_ATTACK_DAMAGE);
+        AttributeInstance attackDamageAttribute = player.getAttribute(Attribute.ATTACK_DAMAGE);
         if (attackDamageAttribute != null) {
             // Remove any existing modifier with the same UUID to prevent stacking
             // We create a "dummy" modifier with the correct UUID and name for removal matching
@@ -66,11 +66,11 @@ public class EmpoweringAuraAction extends AbstractAction {
             attackDamageAttribute.addModifier(modifier);
 
             // Schedule removal of the modifier after durationTicks
-            Bukkit.getScheduler().runLater(plugin, () -> {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 // Re-fetch attribute instance as player object might change or attribute might be re-initialized
                 Player onlinePlayer = Bukkit.getPlayer(player.getUniqueId());
                 if (onlinePlayer != null) {
-                    AttributeInstance finalAttackDamageAttribute = onlinePlayer.getAttribute(Attribute.GENERIC_ATTACK_DAMAGE);
+                    AttributeInstance finalAttackDamageAttribute = onlinePlayer.getAttribute(Attribute.ATTACK_DAMAGE);
                     if (finalAttackDamageAttribute != null) {
                         finalAttackDamageAttribute.removeModifier(modifier);
                     }

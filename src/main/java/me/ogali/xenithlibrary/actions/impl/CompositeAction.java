@@ -19,11 +19,14 @@ public class CompositeAction extends AbstractAction {
 
     public static AbstractAction fromConfig(DomainConfig config) {
         List<String> ids = config.getStringList("actions");
-        return new CompositeAction(ids);
+        CompositeAction action = new CompositeAction(ids);
+        action.setChance(config.getDouble("chance", 100.0));
+        return action;
     }
 
     @Override
     public void execute(ActionContext context) {
+        if (!rolledSuccessfully()) return;
         List<AbstractAction> resolved = actionIds.stream()
                 .map(ActionRegistry::get)
                 .toList();

@@ -18,7 +18,7 @@ public class ActionCommands extends BaseCommand {
     @Syntax("<id>")
     @Description("Create a new action")
     public void onCreate(Player player, String id) {
-        if (ActionRegistry.isRegistered(id)) {
+        if (ActionRegistry.isSaved(id)) {
             Chat.tellFormatted(player, "&cAn action with id &e%s &calready exists.", id);
             return;
         }
@@ -57,7 +57,7 @@ public class ActionCommands extends BaseCommand {
     @Syntax("<id>")
     @Description("Delete an existing action")
     public void onDelete(Player player, String id) {
-        if (!ActionRegistry.isRegistered(id)) {
+        if (!ActionRegistry.isSaved(id)) {
             Chat.tellFormatted(player, "&cNo action with id &e%s &cexists.", id);
             return;
         }

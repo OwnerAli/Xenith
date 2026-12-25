@@ -147,7 +147,7 @@ public class ActionCreateMenu {
                 Map.of("type", type.key())
         ));
         action.setId(id);
-        action.setTypeKey(type.key());
+        action.setTypeKey(ActionRegistry.keyOf(type));
         return action;
     }
 }

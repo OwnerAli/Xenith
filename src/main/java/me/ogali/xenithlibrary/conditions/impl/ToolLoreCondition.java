@@ -16,8 +16,9 @@ public class ToolLoreCondition extends AbstractCondition {
     private String lore;
     private HandSlot hand;
 
-    public ToolLoreCondition(String lore) {
+    public ToolLoreCondition(String lore, HandSlot hand) {
         this.lore = lore;
+        this.hand = hand;
     }
 
     @Override
@@ -38,7 +39,7 @@ public class ToolLoreCondition extends AbstractCondition {
     public Map<String, Object> serialize() {
         Map<String, Object> data = new LinkedHashMap<>(super.serialize());
         data.put("lore", lore);
-        data.put("hand", hand);
+        data.put("hand", hand.name());
         return data;
     }
 
@@ -52,6 +53,9 @@ public class ToolLoreCondition extends AbstractCondition {
     }
 
     public static AbstractCondition fromConfig(DomainConfig config) {
-        return new ToolLoreCondition(config.getString("lore", ""));
+        return new ToolLoreCondition(
+                config.getString("lore", ""),
+                HandSlot.valueOf(config.getString("hand", "MAIN_HAND").toUpperCase())
+        );
     }
 }

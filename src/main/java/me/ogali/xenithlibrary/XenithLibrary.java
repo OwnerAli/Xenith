@@ -13,7 +13,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Random;
-import java.util.logging.Level;
 
 @Getter
 public final class XenithLibrary extends JavaPlugin {
@@ -39,17 +38,23 @@ public final class XenithLibrary extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // Each of these waits until its file is written.
         try {
-            ConditionRegistry.saveAll();
-            ActionRegistry.saveAll();
-        } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Failed to save data on shutdown", e);
+            ConditionRegistry.close();
+        } finally {
+            ActionRegistry.close();
         }
     }
 
     private void loadPluginData() {
         ActionRegistry.loadFromFile();
         ConditionRegistry.loadFromFile();
+
+        // Plugins may register their types a little after startup.
+        Bukkit.getScheduler().runTaskLater(this, () -> {
+            ActionRegistry.reportUnloaded();
+            ConditionRegistry.reportUnloaded();
+        }, 200L);
     }
 
     private void registerCommands() {

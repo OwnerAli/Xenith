@@ -115,7 +115,7 @@ public class ConditionListMenu {
 
                     @Override
                     public Prompt acceptInput(@NotNull ConversationContext context, String input) {
-                        if (ConditionRegistry.isRegistered(input)) {
+                        if (ConditionRegistry.isSaved(input)) {
                             Chat.tellFormatted(player,
                                     "&cA condition with id &e%s &calready exists. Try another.", input);
                             return this; // ask again

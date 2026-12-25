@@ -18,7 +18,7 @@ public class ConditionCommands extends BaseCommand {
     @Syntax("<id>")
     @Description("Create a new condition")
     public void onCreate(Player player, String id) {
-        if (ConditionRegistry.isRegistered(id)) {
+        if (ConditionRegistry.isSaved(id)) {
             Chat.tellFormatted(player, "&cA condition with id &e%s &calready exists.", id);
             return;
         }
@@ -51,7 +51,7 @@ public class ConditionCommands extends BaseCommand {
     @Syntax("<id>")
     @Description("Delete a condition")
     public void onDelete(Player player, String id) {
-        if (!ConditionRegistry.isRegistered(id)) {
+        if (!ConditionRegistry.isSaved(id)) {
             Chat.tellFormatted(player, "&cNo condition with id &e%s &cexists.", id);
             return;
         }

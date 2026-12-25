@@ -199,7 +199,7 @@ The built-in types do not read this map yet. It is there for your own types.
 
 ## Adding your own types
 
-Every type is registered against a key and a builder (`DomainConfig -> instance`). Third-party types must be registered with a **namespace**, normally your plugin name. The stored type key then becomes `THIRD_PARTY::<NAMESPACE>::<KEY>`.
+Every type is registered against a key and a builder (`DomainConfig -> instance`). Third-party types must be registered with a **namespace**, normally your plugin name. The stored type key then becomes `THIRD_PARTY::<NAMESPACE>::<KEY>`, in upper case. Registering a type also loads the saved conditions or actions that use it.
 
 ### Custom condition
 
@@ -301,7 +301,6 @@ public void onEnable() {
     ActionRegistry.registerType(
             new ActionType("HEAL", HealAction::fromConfig, Material.GOLDEN_APPLE),
             getName());
-    ActionRegistry.loadThirdParty(); // load saved instances of third-party action types
 }
 ```
 
@@ -388,6 +387,13 @@ reward_bundle:
   actions: [reward_msg, reward_sound]
 ```
 
+### How saving works
+
+- Every change is saved right away on a separate thread, so the server thread never waits for the disk. On shutdown, Xenith waits until everything is written.
+- A save writes a temporary file and then swaps it in, so a crash can't leave a half-written file. The previous version stays next to it as `actions.yml.bak` / `conditions.yml.bak`.
+- A file that can't be read is renamed to `<name>.damaged-<time>` and the backup is loaded instead.
+- An entry that can't be loaded, for example because the plugin that provides its type is missing, stays in the file until you delete it. `Registry.isSaved(id)` tells you that such an id is taken, while `isRegistered(id)` only covers loaded entries.
+
 ---
 
 ## Commands and permissions
@@ -414,10 +420,8 @@ In the GUI, clicking a field opens a chat prompt for text fields (type `cancel` 
 
 These are current behaviours worth knowing when you build on the library:
 
-- **Third-party condition instances are not reloaded.** Xenith loads `conditions.yml` before your plugin registers its types, so those entries fail to load and are logged. There is no `ConditionRegistry.loadThirdParty()` yet. Re-create them with `ConditionRegistry.parse` from your plugin if needed.
-- **The `hand` field is only read from config by `TOOL_MATERIAL`.** The other `TOOL_*` conditions only get `hand` through the GUI or `applyEdit("hand", ...)`. After a reload it is `null`, so set it explicitly.
 - **Edits save immediately.** Every field edit in the GUI persists the instance, so abandoning `/xa create` or `/xc create` partway still leaves an entry.
-- **Saves are asynchronous.** `saveAll()` on shutdown is not awaited.
+- **Edit the YAML files only while the server is stopped.** Xenith reads them once, at startup, and the next change made in game replaces the file.
 
 ---
 

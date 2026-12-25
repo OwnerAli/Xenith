@@ -15,8 +15,9 @@ public class ToolEnchantmentCondition extends AbstractCondition {
     private String enchantment;
     private HandSlot hand;
 
-    public ToolEnchantmentCondition(String enchantment) {
+    public ToolEnchantmentCondition(String enchantment, HandSlot hand) {
         this.enchantment = enchantment;
+        this.hand = hand;
     }
 
     @Override
@@ -36,7 +37,7 @@ public class ToolEnchantmentCondition extends AbstractCondition {
     public Map<String, Object> serialize() {
         Map<String, Object> data = new LinkedHashMap<>(super.serialize());
         data.put("enchantment", enchantment);
-        data.put("hand", hand);
+        data.put("hand", hand.name());
         return data;
     }
 
@@ -50,6 +51,9 @@ public class ToolEnchantmentCondition extends AbstractCondition {
     }
 
     public static AbstractCondition fromConfig(DomainConfig config) {
-        return new ToolEnchantmentCondition(config.getString("enchantment", "fortune"));
+        return new ToolEnchantmentCondition(
+                config.getString("enchantment", "fortune"),
+                HandSlot.valueOf(config.getString("hand", "MAIN_HAND").toUpperCase())
+        );
     }
 }

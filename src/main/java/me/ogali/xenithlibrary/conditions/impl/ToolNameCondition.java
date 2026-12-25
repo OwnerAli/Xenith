@@ -15,8 +15,9 @@ public class ToolNameCondition extends AbstractCondition {
     private String name;
     private HandSlot hand;
 
-    public ToolNameCondition(String name) {
+    public ToolNameCondition(String name, HandSlot hand) {
         this.name = name;
+        this.hand = hand;
     }
 
     @Override
@@ -34,7 +35,7 @@ public class ToolNameCondition extends AbstractCondition {
     public Map<String, Object> serialize() {
         Map<String, Object> data = new LinkedHashMap<>(super.serialize());
         data.put("name", name);
-        data.put("hand", hand);
+        data.put("hand", hand.name());
         return data;
     }
 
@@ -48,6 +49,9 @@ public class ToolNameCondition extends AbstractCondition {
     }
 
     public static AbstractCondition fromConfig(DomainConfig config) {
-        return new ToolNameCondition(config.getString("name", ""));
+        return new ToolNameCondition(
+                config.getString("name", ""),
+                HandSlot.valueOf(config.getString("hand", "MAIN_HAND").toUpperCase())
+        );
     }
 }

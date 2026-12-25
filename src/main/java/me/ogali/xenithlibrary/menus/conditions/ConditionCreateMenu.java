@@ -244,7 +244,7 @@ public class ConditionCreateMenu {
                 new DomainConfig(Map.of("type", type.getKey()))
         );
         condition.setId(id);
-        condition.setTypeKey(type.getKey());
+        condition.setTypeKey(ConditionRegistry.keyOf(type));
         return condition;
     }
 }

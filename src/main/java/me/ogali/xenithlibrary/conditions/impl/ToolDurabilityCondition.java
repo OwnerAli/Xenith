@@ -16,8 +16,9 @@ public class ToolDurabilityCondition extends AbstractCondition {
     private int durability;
     private HandSlot hand;
 
-    public ToolDurabilityCondition(int durability) {
+    public ToolDurabilityCondition(int durability, HandSlot hand) {
         this.durability = durability;
+        this.hand = hand;
     }
 
     @Override
@@ -36,7 +37,7 @@ public class ToolDurabilityCondition extends AbstractCondition {
     public Map<String, Object> serialize() {
         Map<String, Object> data = new LinkedHashMap<>(super.serialize());
         data.put("durability", durability);
-        data.put("hand", hand);
+        data.put("hand", hand.name());
         return data;
     }
 
@@ -50,6 +51,9 @@ public class ToolDurabilityCondition extends AbstractCondition {
     }
 
     public static AbstractCondition fromConfig(DomainConfig config) {
-        return new ToolDurabilityCondition(config.getInt("durability", 1));
+        return new ToolDurabilityCondition(
+                config.getInt("durability", 1),
+                HandSlot.valueOf(config.getString("hand", "MAIN_HAND").toUpperCase())
+        );
     }
 }

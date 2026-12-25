@@ -15,9 +15,10 @@ public class ToolEnchantmentLevelCondition extends AbstractCondition {
     private HandSlot hand;
     private int level;
 
-    public ToolEnchantmentLevelCondition(String enchantment, int level) {
+    public ToolEnchantmentLevelCondition(String enchantment, int level, HandSlot hand) {
         this.enchantment = enchantment;
         this.level = level;
+        this.hand = hand;
     }
 
     @Override
@@ -39,7 +40,7 @@ public class ToolEnchantmentLevelCondition extends AbstractCondition {
         Map<String, Object> data = new LinkedHashMap<>(super.serialize());
         data.put("enchantment", enchantment);
         data.put("level", level);
-        data.put("hand", hand);
+        data.put("hand", hand.name());
         return data;
     }
 
@@ -55,8 +56,8 @@ public class ToolEnchantmentLevelCondition extends AbstractCondition {
 
     public static AbstractCondition fromConfig(DomainConfig config) {
         return new ToolEnchantmentLevelCondition(
-                config.getString("enchantment", "fortune"),
-                config.getInt("level", 1)
+                config.getString("enchantment", "fortune"), config.getInt("level", 1),
+                HandSlot.valueOf(config.getString("hand", "MAIN_HAND").toUpperCase())
         );
     }
 }

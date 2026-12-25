@@ -44,6 +44,15 @@ dependencies {
     // Provided plugins
     compileOnly "com.sk89q.worldguard:worldguard-bukkit:${worldguardVersion}"
     compileOnly "me.clip:placeholderapi:${placeholderApiVersion}"
+
+    // Tests
+    testImplementation "org.spigotmc:spigot-api:${spigotVersion}"
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junitVersion}"
+}
+
+test {
+    useJUnitPlatform()
 }
 
 // ── Shadow (shading + relocation) ─────────────────────────────────────────────
